@@ -402,7 +402,5 @@ Breast-Cancer-SVM/
 
 Possible extensions of this project include:
 
-- Hyperparameter tuning using GridSearchCV.
-- Testing different values of C and Gamma.
 
 
