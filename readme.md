@@ -400,7 +400,7 @@ Breast-Cancer-SVM/
 
 ## 13. Future Improvements
 
-Possible extensions of this project include:
+
 
 
 
