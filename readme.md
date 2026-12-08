@@ -400,7 +400,12 @@ Breast-Cancer-SVM/
 
 ## 13. Future Improvements
 
+Possible extensions of this project include:
 
-
-
+- Hyperparameter tuning using GridSearchCV.
+- Testing different values of C and Gamma.
+- Implementing cross-validation.
+- Comparing SVM with other classification algorithms.
+- Evaluating additional performance metrics.
+- Investigating feature importance and feature selection.
 
