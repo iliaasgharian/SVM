@@ -596,6 +596,19 @@ The three example plots are saved as:
 - `outputs/example_pair_2.png`
 - `outputs/example_pair_3.png`
 
+<table>
+  <tr>
+    <td align="center"><b>Example 1</b><br><code>radius_mean</code> vs. <code>texture_mean</code></td>
+    <td align="center"><b>Example 2</b><br><code>area_mean</code> vs. <code>smoothness_mean</code></td>
+    <td align="center"><b>Example 3</b><br><code>concavity_worst</code> vs. <code>concave_points_worst</code></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="outputs/example_pair_1.png" alt="SVM decision boundary for radius_mean vs. texture_mean" width="300"></td>
+    <td align="center"><img src="outputs/example_pair_2.png" alt="SVM decision boundary for area_mean vs. smoothness_mean" width="300"></td>
+    <td align="center"><img src="outputs/example_pair_3.png" alt="SVM decision boundary for concavity_worst vs. concave_points_worst" width="300"></td>
+  </tr>
+</table>
+
 ### 15.3 Best Feature Pair Across All Combinations
 
 After evaluating all 435 feature pairs with both kernels, the best configuration in this experiment was:
@@ -618,6 +631,10 @@ The final best-pair plot is saved as:
 
 `outputs/best_two_feature_pair.png`
 
+<p align="center">
+  <img src="outputs/best_two_feature_pair.png" alt="Best two-feature SVM: radius_worst vs. smoothness_worst (Linear kernel)" width="500">
+</p>
+
 ### 15.4 Interpreting the Support Vector Plot
 
 The colored points represent the training samples from the two diagnosis classes.
@@ -631,4 +648,3 @@ For the best pair, the two selected features provide a two-dimensional view of t
 The best two-feature result is based on the same single train-test split used throughout the project. Searching many feature combinations can lead to optimistic selection results on a particular test split. Cross-validation or a separate final holdout set should be used for a more reliable estimate of generalization performance.
 
 This analysis is intended for educational visualization and model comparison, not medical diagnosis.
-
