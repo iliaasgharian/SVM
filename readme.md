@@ -489,6 +489,13 @@ Breast-Cancer-SVM/
 │
 ├── main.py
 │
+├── outputs/
+│   ├── all_two_feature_results.csv
+│   ├── example_pair_1.png
+│   ├── example_pair_2.png
+│   ├── example_pair_3.png
+│   └── best_two_feature_pair.png
+│
 ├── README.md
 │
 └── requirements.txt
@@ -500,6 +507,7 @@ Breast-Cancer-SVM/
 |---|---|
 | `data/wdbc.csv` | Dataset containing 569 samples, 30 input features, and the diagnosis target. |
 | `main.py` | Python code for preprocessing, training, evaluation, and visualization. |
+| `outputs/` | Generated pair-search results and SVM decision-boundary plots. |
 | `README.md` | Project documentation. |
 | `requirements.txt` | List of required Python packages. |
 
@@ -527,3 +535,100 @@ Possible extensions of this project include:
 - The reported metrics may change if the dataset, split, preprocessing, or model parameters change.
 - A high score on this dataset does not establish that a model is suitable for real-world clinical use.
 - The project is intended for learning and experimentation with classification algorithms.
+
+---
+
+## 15. Two-Feature SVM Analysis and Support Vector Visualization
+
+In addition to training SVM models with all 30 input features, the project now performs an exhaustive search using **exactly two input features at a time**.
+
+The target variable remains unchanged in every experiment:
+
+- `X`: Two selected numerical features.
+- `Y`: The `diagnosis` column (`B = 0`, `M = 1`).
+
+### 15.1 Exhaustive Feature-Pair Search
+
+There are 30 input features. The number of unique ways to select two features is:
+
+\[
+\binom{30}{2} = \frac{30 \times 29}{2} = 435
+\]
+
+Every one of these 435 feature pairs is evaluated using both SVM kernels:
+
+- Linear
+- RBF
+
+Therefore, the program evaluates **870 pair/kernel configurations** in total.
+
+Each experiment uses the same 80/20 train-test split (`random_state=42`) as the main project. A `StandardScaler` is fitted only on the training data through a Pipeline.
+
+The combinations are ranked primarily by **F1-score**. Recall and Accuracy are used as tie-breakers.
+
+The complete search results are saved to:
+
+`outputs/all_two_feature_results.csv`
+
+The program also prints the top 10 combinations in the terminal.
+
+### 15.2 Three Example Decision-Boundary Plots
+
+The program generates three example two-feature plots:
+
+1. `radius_mean` vs. `texture_mean`
+2. `area_mean` vs. `smoothness_mean`
+3. `concavity_worst` vs. `concave_points_worst`
+
+These are illustrative examples only. They do not limit or determine the exhaustive search.
+
+Each plot displays:
+
+- Benign samples
+- Malignant samples
+- The SVM decision boundary (decision function = 0)
+- Margin boundaries (decision function = -1 and +1), when present in the plotted range
+- Support vectors, highlighted with hollow circles
+
+The three example plots are saved as:
+
+- `outputs/example_pair_1.png`
+- `outputs/example_pair_2.png`
+- `outputs/example_pair_3.png`
+
+### 15.3 Best Feature Pair Across All Combinations
+
+After evaluating all 435 feature pairs with both kernels, the best configuration in this experiment was:
+
+| Property | Result |
+|---|---|
+| Feature 1 | `radius_worst` |
+| Feature 2 | `smoothness_worst` |
+| Kernel | Linear |
+| Accuracy | **97.37%** |
+| Precision | **100.00%** |
+| Recall | **92.86%** |
+| F1-score | **96.30%** |
+
+The best pair was selected from the complete search, not just from the three example plots.
+
+Another pair, `perimeter_worst` and `smoothness_worst` with the Linear kernel, achieved the same scores on this test split. The program selects the first tied result according to the feature-pair search order.
+
+The final best-pair plot is saved as:
+
+`outputs/best_two_feature_pair.png`
+
+### 15.4 Interpreting the Support Vector Plot
+
+The colored points represent the training samples from the two diagnosis classes.
+
+The solid line represents the decision boundary separating the classes. The dashed lines represent the SVM margins. The hollow circles identify the support vectors, which are the training samples that help define the separating boundary.
+
+For the best pair, the two selected features provide a two-dimensional view of the classification problem. This makes the SVM decision boundary and its support vectors easier to inspect than in the original 30-dimensional feature space.
+
+### 15.5 Important Note
+
+The best two-feature result is based on the same single train-test split used throughout the project. Searching many feature combinations can lead to optimistic selection results on a particular test split. Cross-validation or a separate final holdout set should be used for a more reliable estimate of generalization performance.
+
+This analysis is intended for educational visualization and model comparison, not medical diagnosis.
+
