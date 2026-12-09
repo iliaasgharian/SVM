@@ -21,36 +21,21 @@ from sklearn.metrics import (
     roc_auc_score
 )
 
+
 # 1. Load Dataset
 
-columns = [
-    "id", "diagnosis",
-    "radius_mean", "texture_mean", "perimeter_mean",
-    "area_mean", "smoothness_mean", "compactness_mean",
-    "concavity_mean", "concave_points_mean",
-    "symmetry_mean", "fractal_dimension_mean",
+df = pd.read_csv("data/wdbc.csv")
 
-    "radius_se", "texture_se", "perimeter_se",
-    "area_se", "smoothness_se", "compactness_se",
-    "concavity_se", "concave_points_se",
-    "symmetry_se", "fractal_dimension_se",
+print("Dataset shape:", df.shape)
+print("\nFirst 5 rows:")
+print(df.head())
 
-    "radius_worst", "texture_worst", "perimeter_worst",
-    "area_worst", "smoothness_worst", "compactness_worst",
-    "concavity_worst", "concave_points_worst",
-    "symmetry_worst", "fractal_dimension_worst"
-]
-
-df = pd.read_csv(
-    "wdbc.data",
-    header=None,
-    names=columns
-)
 
 # 2. Separate X and Y
 
-X = df.drop(columns=["id", "diagnosis"])
+X = df.drop(columns=["diagnosis"])
 y = df["diagnosis"].map({"B": 0, "M": 1})
+
 
 # 3. Train-Test Split
 
@@ -62,16 +47,20 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-print("Dataset shape:", df.shape)
-print("Training samples:", len(X_train))
+print("\nTraining samples:", len(X_train))
 print("Testing samples:", len(X_test))
+
 
 # 4. Define SVM Models
 
 models = {
+
     "Linear": Pipeline([
         ("scaler", StandardScaler()),
-        ("svm", SVC(kernel="linear", C=1))
+        ("svm", SVC(
+            kernel="linear",
+            C=1
+        ))
     ]),
 
     "RBF": Pipeline([
@@ -83,7 +72,9 @@ models = {
             probability=True
         ))
     ])
+
 }
+
 
 # 5. Train and Evaluate Models
 
@@ -105,25 +96,31 @@ for name, model in models.items():
         "F1-score": f1_score(y_test, y_pred)
     }
 
+
 results_df = pd.DataFrame(results).T
 
 print("\nSVM Results:")
 print(results_df.round(4))
 
+
 # 6. Best Model
 
 best_name = results_df["F1-score"].idxmax()
+
 best_model = models[best_name]
+
 best_pred = predictions[best_name]
 
 print("\nBest Model:", best_name)
 
 print("\nClassification Report:")
+
 print(classification_report(
     y_test,
     best_pred,
     target_names=["Benign (B)", "Malignant (M)"]
 ))
+
 
 # 7. Plot Model Comparison
 
@@ -142,6 +139,7 @@ ax.legend(loc="lower right")
 plt.tight_layout()
 plt.show()
 
+
 # 8. Confusion Matrix
 
 cm = confusion_matrix(y_test, best_pred)
@@ -152,16 +150,20 @@ disp = ConfusionMatrixDisplay(
 )
 
 disp.plot(values_format="d")
+
 plt.title(f"Confusion Matrix - {best_name} SVM")
 plt.tight_layout()
 plt.show()
 
+
 # 9. PCA Visualization
 
 scaler = StandardScaler()
+
 X_scaled = scaler.fit_transform(X)
 
 pca = PCA(n_components=2)
+
 X_pca = pca.fit_transform(X_scaled)
 
 plt.figure(figsize=(8, 6))
@@ -184,8 +186,10 @@ plt.title("Breast Cancer Dataset - PCA")
 plt.xlabel("Principal Component 1")
 plt.ylabel("Principal Component 2")
 plt.legend()
+
 plt.tight_layout()
 plt.show()
+
 
 # 10. ROC Curve (RBF)
 
