@@ -491,10 +491,12 @@ Breast-Cancer-SVM/
 │
 ├── outputs/
 │   ├── all_two_feature_results.csv
+│   ├── top_5_two_feature_pairs.csv
 │   ├── example_pair_1.png
 │   ├── example_pair_2.png
 │   ├── example_pair_3.png
-│   └── best_two_feature_pair.png
+│   ├── best_two_feature_pair.png
+│   └── top_5_two_feature_pairs.png
 │
 ├── README.md
 │
@@ -507,7 +509,7 @@ Breast-Cancer-SVM/
 |---|---|
 | `data/wdbc.csv` | Dataset containing 569 samples, 30 input features, and the diagnosis target. |
 | `main.py` | Python code for preprocessing, training, evaluation, and visualization. |
-| `outputs/` | Generated pair-search results and SVM decision-boundary plots. |
+| `outputs/` | Complete pair-search results, Top 5 table, and SVM decision-boundary plots. |
 | `README.md` | Project documentation. |
 | `requirements.txt` | List of required Python packages. |
 
@@ -570,7 +572,7 @@ The complete search results are saved to:
 
 `outputs/all_two_feature_results.csv`
 
-The program also prints the top 10 combinations in the terminal.
+The program prints the top 10 configurations in the terminal and separately prints the top 5 unique feature pairs. For the Top 5 list, each feature pair appears only once; if both kernels were tested for the same pair, only its best-ranked kernel result is retained.
 
 ### 15.2 Three Example Decision-Boundary Plots
 
@@ -596,19 +598,6 @@ The three example plots are saved as:
 - `outputs/example_pair_2.png`
 - `outputs/example_pair_3.png`
 
-<table>
-  <tr>
-    <td align="center"><b>Example 1</b><br><code>radius_mean</code> vs. <code>texture_mean</code></td>
-    <td align="center"><b>Example 2</b><br><code>area_mean</code> vs. <code>smoothness_mean</code></td>
-    <td align="center"><b>Example 3</b><br><code>concavity_worst</code> vs. <code>concave_points_worst</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="outputs/example_pair_1.png" alt="SVM decision boundary for radius_mean vs. texture_mean" width="300"></td>
-    <td align="center"><img src="outputs/example_pair_2.png" alt="SVM decision boundary for area_mean vs. smoothness_mean" width="300"></td>
-    <td align="center"><img src="outputs/example_pair_3.png" alt="SVM decision boundary for concavity_worst vs. concave_points_worst" width="300"></td>
-  </tr>
-</table>
-
 ### 15.3 Best Feature Pair Across All Combinations
 
 After evaluating all 435 feature pairs with both kernels, the best configuration in this experiment was:
@@ -631,11 +620,27 @@ The final best-pair plot is saved as:
 
 `outputs/best_two_feature_pair.png`
 
-<p align="center">
-  <img src="outputs/best_two_feature_pair.png" alt="Best two-feature SVM: radius_worst vs. smoothness_worst (Linear kernel)" width="500">
-</p>
+### 15.4 Top 5 Unique Two-Feature Combinations
 
-### 15.4 Interpreting the Support Vector Plot
+In addition to the single best pair, the program selects and prints the **Top 5 unique feature pairs**. A pair is included only once, using its best-performing kernel configuration. The ranking uses F1-score first, followed by Recall and Accuracy as tie-breakers.
+
+The Top 5 results from the current run are:
+
+| Rank | Feature 1 | Feature 2 | Kernel | Accuracy | Precision | Recall | F1-score |
+|---:|---|---|---|---:|---:|---:|---:|
+| 1 | `radius_worst` | `smoothness_worst` | Linear | 97.37% | 100.00% | 92.86% | 96.30% |
+| 2 | `perimeter_worst` | `smoothness_worst` | Linear | 97.37% | 100.00% | 92.86% | 96.30% |
+| 3 | `area_se` | `concave_points_worst` | Linear | 96.49% | 97.50% | 92.86% | 95.12% |
+| 4 | `concavity_mean` | `radius_worst` | Linear | 96.49% | 100.00% | 90.48% | 95.00% |
+| 5 | `area_worst` | `smoothness_worst` | Linear | 96.49% | 100.00% | 90.48% | 95.00% |
+
+The program saves the table to `outputs/top_5_two_feature_pairs.csv` and creates a single image containing the five corresponding two-dimensional SVM decision-boundary plots:
+
+![Top 5 unique two-feature SVM combinations](outputs/top_5_two_feature_pairs.png)
+
+The image shows the training samples, decision boundary, margins when visible, and support vectors for each of the five pairs.
+
+### 15.5 Interpreting the Support Vector Plot
 
 The colored points represent the training samples from the two diagnosis classes.
 
@@ -643,8 +648,9 @@ The solid line represents the decision boundary separating the classes. The dash
 
 For the best pair, the two selected features provide a two-dimensional view of the classification problem. This makes the SVM decision boundary and its support vectors easier to inspect than in the original 30-dimensional feature space.
 
-### 15.5 Important Note
+### 15.6 Important Note
 
 The best two-feature result is based on the same single train-test split used throughout the project. Searching many feature combinations can lead to optimistic selection results on a particular test split. Cross-validation or a separate final holdout set should be used for a more reliable estimate of generalization performance.
 
 This analysis is intended for educational visualization and model comparison, not medical diagnosis.
+
