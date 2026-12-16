@@ -496,7 +496,11 @@ Breast-Cancer-SVM/
 │   ├── example_pair_2.png
 │   ├── example_pair_3.png
 │   ├── best_two_feature_pair.png
-│   └── top_5_two_feature_pairs.png
+│   ├── top_1_pair.png
+│   ├── top_2_pair.png
+│   ├── top_3_pair.png
+│   ├── top_4_pair.png
+│   └── top_5_pair.png
 │
 ├── README.md
 │
@@ -620,6 +624,13 @@ The final best-pair plot is saved as:
 
 `outputs/best_two_feature_pair.png`
 
+It is displayed separately and at a larger width than the Top 5 plots:
+
+<p align="center">
+  <strong>Best Two-Feature Combination</strong><br>
+  <img src="outputs/best_two_feature_pair.png" width="90%" alt="Best two-feature SVM combination">
+</p>
+
 ### 15.4 Top 5 Unique Two-Feature Combinations
 
 In addition to the single best pair, the program selects and prints the **Top 5 unique feature pairs**. A pair is included only once, using its best-performing kernel configuration. The ranking uses F1-score first, followed by Recall and Accuracy as tie-breakers.
@@ -634,11 +645,23 @@ The Top 5 results from the current run are:
 | 4 | `concavity_mean` | `radius_worst` | Linear | 96.49% | 100.00% | 90.48% | 95.00% |
 | 5 | `area_worst` | `smoothness_worst` | Linear | 96.49% | 100.00% | 90.48% | 95.00% |
 
-The program saves the table to `outputs/top_5_two_feature_pairs.csv` and creates a single image containing the five corresponding two-dimensional SVM decision-boundary plots:
+The program saves the Top 5 table to `outputs/top_5_two_feature_pairs.csv`. Each pair is saved as a **separate image file**. In this README, the five images are arranged two per row so that each plot remains individually readable.
 
-![Top 5 unique two-feature SVM combinations](outputs/top_5_two_feature_pairs.png)
+<table>
+  <tr>
+    <td align="center" width="50%"><strong>Top 1</strong><br><img src="outputs/top_1_pair.png" width="100%" alt="Top 1 feature pair"></td>
+    <td align="center" width="50%"><strong>Top 2</strong><br><img src="outputs/top_2_pair.png" width="100%" alt="Top 2 feature pair"></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><strong>Top 3</strong><br><img src="outputs/top_3_pair.png" width="100%" alt="Top 3 feature pair"></td>
+    <td align="center" width="50%"><strong>Top 4</strong><br><img src="outputs/top_4_pair.png" width="100%" alt="Top 4 feature pair"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><strong>Top 5</strong><br><img src="outputs/top_5_pair.png" width="70%" alt="Top 5 feature pair"></td>
+  </tr>
+</table>
 
-The image shows the training samples, decision boundary, margins when visible, and support vectors for each of the five pairs.
+Each separate plot shows the two classes, the SVM decision boundary, the margins when visible, and the support vectors. The PNG files can also be opened individually from the `outputs/` directory.
 
 ### 15.5 Interpreting the Support Vector Plot
 
