@@ -267,6 +267,19 @@ print("Number of evaluated pair/kernel combinations:", len(pair_results_df))
 print("\nTop 10 two-feature combinations:")
 print(pair_results_df.head(10).to_string(index=False))
 
+# Keep the best kernel result for each unique feature pair.
+top_five_pairs_df = (
+    pair_results_df
+    .drop_duplicates(subset=["Feature 1", "Feature 2"], keep="first")
+    .head(5)
+    .reset_index(drop=True)
+)
+top_five_pairs_df.insert(0, "Rank", range(1, len(top_five_pairs_df) + 1))
+top_five_pairs_df.to_csv("outputs/top_5_two_feature_pairs.csv", index=False)
+
+print("\nTop 5 UNIQUE two-feature combinations:")
+print(top_five_pairs_df.to_string(index=False))
+
 
 # 12. Select the Best Pair Across ALL 435 Feature Pairs
 
@@ -430,6 +443,65 @@ plot_svm_pair(
     title="Best Two-Feature Combination Across All 435 Pairs",
     output_file="outputs/best_two_feature_pair.png"
 )
+
+# 16. Visualize the Top 5 UNIQUE Feature Pairs in One Figure
+
+print("\nCreating the Top 5 feature-pair visualization...")
+
+fig, axes = plt.subplots(2, 3, figsize=(18, 11))
+axes = axes.ravel()
+
+for rank, row in top_five_pairs_df.iterrows():
+    feature_1 = row["Feature 1"]
+    feature_2 = row["Feature 2"]
+    kernel_name = row["Kernel"]
+    ax = axes[rank]
+
+    selected_features = [feature_1, feature_2]
+    top_model = Pipeline([
+        ("scaler", StandardScaler()),
+        ("svm", SVC(kernel=kernel_name, C=1, gamma="scale"))
+    ])
+    top_model.fit(X_train[selected_features], y_train)
+
+    x_min, x_max = X_train[feature_1].min(), X_train[feature_1].max()
+    y_min, y_max = X_train[feature_2].min(), X_train[feature_2].max()
+    x_pad = (x_max - x_min) * 0.08
+    y_pad = (y_max - y_min) * 0.08
+    xx, yy = np.meshgrid(
+        np.linspace(x_min - x_pad, x_max + x_pad, 220),
+        np.linspace(y_min - y_pad, y_max + y_pad, 220)
+    )
+    mesh = pd.DataFrame({feature_1: xx.ravel(), feature_2: yy.ravel()})
+    decision = top_model.decision_function(mesh).reshape(xx.shape)
+    levels = [v for v in [-1, 0, 1] if decision.min() <= v <= decision.max()]
+    if levels:
+        ax.contour(xx, yy, decision, levels=levels,
+                   linestyles=["--" if v != 0 else "-" for v in levels])
+
+    for class_value, class_name in [(0, "Benign (B)"), (1, "Malignant (M)")]:
+        mask = (y_train.to_numpy() == class_value)
+        ax.scatter(X_train.loc[mask, feature_1], X_train.loc[mask, feature_2],
+                   label=class_name, alpha=0.6, s=18)
+
+    scaler_top = top_model.named_steps["scaler"]
+    svm_top = top_model.named_steps["svm"]
+    support_original = scaler_top.inverse_transform(svm_top.support_vectors_)
+    ax.scatter(support_original[:, 0], support_original[:, 1],
+               marker="o", facecolors="none", edgecolors="black",
+               s=65, linewidths=1, label="Support Vectors")
+    ax.set_title(f"Top {rank + 1}: {feature_1} + {feature_2}\n"
+                 f"{kernel_name.upper()} | F1={row['F1-score']:.4f}")
+    ax.set_xlabel(feature_1)
+    ax.set_ylabel(feature_2)
+
+fig.delaxes(axes[5])
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="lower center", ncol=3)
+fig.suptitle("Top 5 Unique Two-Feature SVM Combinations", fontsize=16)
+plt.tight_layout(rect=[0, 0.06, 1, 0.95])
+plt.savefig("outputs/top_5_two_feature_pairs.png", dpi=300, bbox_inches="tight")
+plt.show()
 
 print("\nPairwise search completed.")
 print("Full results saved to: outputs/all_two_feature_results.csv")
